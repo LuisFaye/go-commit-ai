@@ -1,0 +1,62 @@
+plugins {
+    id 'java'
+    id 'org.jetbrains.intellij.platform' version '2.18.1'
+}
+
+group = 'com.llh.fastcommit'
+version = '0.3.3'
+
+def localIdePath = providers.gradleProperty('localIdePath').getOrElse('/Applications/IntelliJ IDEA.app')
+def localIdeContents = localIdePath.endsWith('.app') ? "${localIdePath}/Contents" : localIdePath
+
+repositories {
+    mavenCentral()
+    intellijPlatform {
+        defaultRepositories()
+    }
+}
+
+dependencies {
+    implementation 'com.google.code.gson:gson:2.11.0'
+    compileOnly files("${localIdeContents}/lib/modules/intellij.platform.vcs.impl.jar")
+    testImplementation 'junit:junit:4.13.2'
+    intellijPlatform {
+        local localIdePath
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+intellijPlatform {
+    buildSearchableOptions = false
+    instrumentCode = false
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild = '242'
+        }
+    }
+    pluginVerification {
+        ides {
+            local file(localIdePath)
+        }
+    }
+    signing {
+        certificateChain = providers.environmentVariable('CERTIFICATE_CHAIN')
+        privateKey = providers.environmentVariable('PRIVATE_KEY')
+        password = providers.environmentVariable('PRIVATE_KEY_PASSWORD')
+    }
+    publishing {
+        token = providers.environmentVariable('PUBLISH_TOKEN')
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+test {
+    useJUnit()
+}

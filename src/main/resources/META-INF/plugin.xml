@@ -1,0 +1,51 @@
+<idea-plugin>
+    <id>com.llh.fastcommit</id>
+    <name>Go Commit AI</name>
+    <vendor email="cyx8828@gmail.com" url="https://github.com/LuisFaye/go-commit-ai">llh</vendor>
+    <description><![CDATA[
+        <p>Generate commit messages from only the changes selected in the Commit tool window.</p>
+        <ul>
+            <li>Works with OpenAI-compatible chat completion APIs.</li>
+            <li>Fetches available models from the configured provider.</li>
+            <li>Streams the generated message directly into the commit field.</li>
+            <li>Sends only the selected diff and never scans the whole project.</li>
+            <li>Stores the API key with JetBrains PasswordSafe.</li>
+            <li>Does not include telemetry or route requests through the plugin vendor.</li>
+        </ul>
+        <p>The plugin never commits automatically. Review and edit every generated message before committing.</p>
+        <p><b>中文说明</b></p>
+        <p>根据 Commit 工具窗口中勾选的变更生成提交信息。支持获取模型列表和流式输出；只发送选中的 diff，不扫描整个项目。API Key 使用 JetBrains PasswordSafe 保存。</p>
+    ]]></description>
+    <change-notes><![CDATA[
+        <h3>0.3.3</h3>
+        <ul>
+            <li>Added streaming commit message generation with a visible generating state.</li>
+            <li>Added model discovery from OpenAI-compatible providers.</li>
+            <li>Improved compatibility with DeepSeek reasoning models.</li>
+            <li>Renamed the plugin to Go Commit AI and added its new icon.</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.vcs</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.llh.fastcommit.settings.FastCommitSettings"/>
+        <applicationConfigurable
+                id="com.llh.fastcommit.settings"
+                parentId="tools"
+                displayName="Go Commit AI"
+                instance="com.llh.fastcommit.settings.FastCommitConfigurable"/>
+    </extensions>
+
+    <actions>
+        <action
+                id="FastCommitAI.Generate"
+                class="com.llh.fastcommit.action.GenerateCommitMessageAction"
+                text="AI 生成提交信息"
+                description="根据当前勾选的变更生成提交信息"
+                icon="/icons/fastCommit.svg">
+            <add-to-group group-id="Vcs.MessageActionGroup" anchor="first"/>
+        </action>
+    </actions>
+</idea-plugin>

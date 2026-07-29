@@ -1,0 +1,19 @@
+<p>Generate commit messages from only the changes selected in the Commit tool window.</p>
+<ul>
+  <li>Works with OpenAI-compatible chat completion APIs.</li>
+  <li>Fetches available models from the configured provider.</li>
+  <li>Streams the generated message directly into the commit field.</li>
+  <li>Sends only the selected diff and never scans the whole project.</li>
+  <li>Stores the API key with JetBrains PasswordSafe.</li>
+  <li>Does not include telemetry or route requests through the plugin vendor.</li>
+</ul>
+<p>The plugin never commits automatically. Review and edit every generated message before committing.</p>
+<h3>Usage</h3>
+<ol>
+  <li>Open <b>Settings | Tools | Go Commit AI</b>.</li>
+  <li>Configure an OpenAI-compatible endpoint, API key, and model.</li>
+  <li>Select changes in the Commit tool window.</li>
+  <li>Click the lightning icon and review the streamed commit message.</li>
+</ol>
+<h3>Privacy</h3>
+<p>Only the selected diff and generation instructions are sent to the model provider configured by the user, and only after the user explicitly starts generation. Requests do not pass through the plugin vendor's servers.</p>
