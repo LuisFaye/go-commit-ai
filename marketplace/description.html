@@ -1,6 +1,7 @@
 <p>Generate commit messages from only the changes selected in the Commit tool window.</p>
 <ul>
   <li>Works with OpenAI-compatible chat completion APIs.</li>
+  <li>Can reuse an existing Codex CLI login without configuring an API key.</li>
   <li>Fetches available models from the configured provider.</li>
   <li>Streams the generated message directly into the commit field.</li>
   <li>Sends only the selected diff and never scans the whole project.</li>
@@ -11,9 +12,20 @@
 <h3>Usage</h3>
 <ol>
   <li>Open <b>Settings | Tools | Go Commit AI</b>.</li>
-  <li>Configure an OpenAI-compatible endpoint, API key, and model.</li>
+  <li>Choose OpenAI Compatible API or Codex CLI as the provider.</li>
+  <li>For Codex CLI, install Codex, run <code>codex login</code>, and click <b>Detect Codex</b>.</li>
   <li>Select changes in the Commit tool window.</li>
   <li>Click the lightning icon and review the streamed commit message.</li>
 </ol>
 <h3>Privacy</h3>
-<p>Only the selected diff and generation instructions are sent to the model provider configured by the user, and only after the user explicitly starts generation. Requests do not pass through the plugin vendor's servers.</p>
+<p>Only the selected diff and generation instructions are sent to the model provider selected by the user, and only after the user explicitly starts generation. Codex CLI mode reuses local Codex authentication without reading or copying its credentials. Requests do not pass through the plugin vendor's servers.</p>
+<h3>中文说明</h3>
+<p>Go Commit AI 只根据 Commit 工具窗口中勾选的变更生成提交信息，不扫描整个项目，也不会自动提交。</p>
+<ul>
+  <li>支持 OpenAI 兼容 API，并可获取模型列表。</li>
+  <li>支持复用本机 Codex CLI 当前登录，无需另外填写 API Key。</li>
+  <li>Codex 模式使用只读隔离临时目录，不读取或复制 Codex 登录凭据。</li>
+  <li>显示“正在生成中...”并将结果以流式或打字效果写入提交框。</li>
+  <li>API Key 使用 JetBrains PasswordSafe 保存。</li>
+  <li>不包含遥测，请求不经过插件作者服务器。</li>
+</ul>

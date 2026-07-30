@@ -15,6 +15,7 @@ import com.intellij.openapi.ui.Messages;
 import com.intellij.openapi.vcs.CommitMessageI;
 import com.llh.fastcommit.git.CommitSelection;
 import com.llh.fastcommit.git.DiffCollector;
+import com.llh.fastcommit.llm.CodexCliClient;
 import com.llh.fastcommit.llm.OpenAiCompatibleClient;
 import com.llh.fastcommit.settings.FastCommitConfigurable;
 import com.llh.fastcommit.settings.FastCommitSettings;
@@ -33,7 +34,8 @@ public final class GenerateCommitMessageAction extends AnAction implements DumbA
     private static final Set<CommitMessageI> RUNNING =
             Collections.newSetFromMap(new WeakHashMap<>());
     private final DiffCollector diffCollector = new DiffCollector();
-    private final OpenAiCompatibleClient client = new OpenAiCompatibleClient();
+    private final OpenAiCompatibleClient apiClient = new OpenAiCompatibleClient();
+    private final CodexCliClient codexClient = new CodexCliClient();
 
     @Override
     public @NotNull ActionUpdateThread getActionUpdateThread() {
@@ -61,7 +63,7 @@ public final class GenerateCommitMessageAction extends AnAction implements DumbA
         FastCommitSettings settings = FastCommitSettings.getInstance();
         settings.normalize();
         String apiKey = SecretStore.getApiKey();
-        if (settings.model.isBlank() || apiKey.isBlank()) {
+        if (!settings.usesCodexCli() && (settings.model.isBlank() || apiKey.isBlank())) {
             Messages.showInfoMessage(project, "请先配置模型名称和 API Key。", "Go Commit AI");
             ShowSettingsUtil.getInstance().showSettingsDialog(project, FastCommitConfigurable.class);
             return;
@@ -86,19 +88,16 @@ public final class GenerateCommitMessageAction extends AnAction implements DumbA
                     indicator.checkCanceled();
                     StringBuilder streamed = new StringBuilder();
                     AtomicBoolean firstContent = new AtomicBoolean(true);
-                    String generated = client.generateStreaming(
-                            settings,
-                            apiKey,
-                            diff,
-                            indicator,
-                            delta -> {
-                                if (firstContent.compareAndSet(true, false)) {
-                                    keepPlaceholderVisible(placeholderStartedAt);
-                                }
-                                streamed.append(delta);
-                                setCommitMessage(commitMessage, streamed.toString());
-                            }
-                    );
+                    java.util.function.Consumer<String> onDelta = delta -> {
+                        if (firstContent.compareAndSet(true, false)) {
+                            keepPlaceholderVisible(placeholderStartedAt);
+                        }
+                        streamed.append(delta);
+                        setCommitMessage(commitMessage, streamed.toString());
+                    };
+                    String generated = settings.usesCodexCli()
+                            ? codexClient.generateStreaming(settings, diff, indicator, onDelta)
+                            : apiClient.generateStreaming(settings, apiKey, diff, indicator, onDelta);
                     setCommitMessage(commitMessage, generated);
                 } catch (Exception exception) {
                     setCommitMessage(commitMessage, originalMessage);

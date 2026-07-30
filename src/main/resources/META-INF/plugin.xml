@@ -6,6 +6,7 @@
         <p>Generate commit messages from only the changes selected in the Commit tool window.</p>
         <ul>
             <li>Works with OpenAI-compatible chat completion APIs.</li>
+            <li>Can reuse an existing Codex CLI login without configuring an API key.</li>
             <li>Fetches available models from the configured provider.</li>
             <li>Streams the generated message directly into the commit field.</li>
             <li>Sends only the selected diff and never scans the whole project.</li>
@@ -14,15 +15,13 @@
         </ul>
         <p>The plugin never commits automatically. Review and edit every generated message before committing.</p>
         <p><b>中文说明</b></p>
-        <p>根据 Commit 工具窗口中勾选的变更生成提交信息。支持获取模型列表和流式输出；只发送选中的 diff，不扫描整个项目。API Key 使用 JetBrains PasswordSafe 保存。</p>
+        <p>根据 Commit 工具窗口中勾选的变更生成提交信息。支持 OpenAI 兼容 API，也可以复用本机 Codex CLI 的当前登录，无需另外填写 API Key。支持获取模型列表和流式输出；只发送选中的 diff，不扫描整个项目。API Key 使用 JetBrains PasswordSafe 保存。</p>
     ]]></description>
     <change-notes><![CDATA[
-        <h3>0.3.3</h3>
+        <h3>0.4.2</h3>
         <ul>
-            <li>Added streaming commit message generation with a visible generating state.</li>
-            <li>Added model discovery from OpenAI-compatible providers.</li>
-            <li>Improved compatibility with DeepSeek reasoning models.</li>
-            <li>Renamed the plugin to Go Commit AI and added its new icon.</li>
+            <li>Fixed false outdated-version warnings caused by truncated Codex CLI help output.</li>
+            <li>Retained the NVM and Node.js PATH startup fix from version 0.4.1.</li>
         </ul>
     ]]></change-notes>
 
